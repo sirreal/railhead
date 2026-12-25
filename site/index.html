@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railhead: learn Morse code by laying track</title>
+<meta name="description" content="A game that teaches Morse code by ear. Name each letter you hear to lay a rail, stay ahead of the train, and learn a new character at every station.">
+<link rel="canonical" href="https://railhead.space.fast/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://railhead.space.fast/">
+<meta property="og:title" content="Railhead">
+<meta property="og:description" content="Learn Morse code by ear. Name each letter to lay a rail and stay ahead of the train.">
+<meta property="og:image" content="https://railhead.space.fast/share.png">
+<meta property="og:image:alt" content="A steam train follows a rail worker along unfinished track in a 16-color pixel landscape.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0000aa">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<header>
+  <h1>Railhead</h1>
+  <p><span id="score"></span><span class="wide"> legs</span></p>
+  <button id="line-button" type="button">Line</button>
+  <button id="options-button" type="button">Options</button>
+</header>
+<main>
+  <div class="view"><canvas id="scene" role="img" aria-label="A train follows the track you are laying."></canvas></div>
+  <div class="desk">
+    <div id="play" tabindex="-1" aria-label="Your answer" role="group">
+      <div class="readout">
+        <div id="glyph" aria-hidden="true"></div>
+        <p id="message" role="status"></p>
+        <dl>
+          <div><dt>Train</dt><dd id="gap"></dd></div>
+          <div><dt id="ahead"></dt><dd id="left"></dd></div>
+        </dl>
+      </div>
+      <div id="keys"></div>
+      <div class="tools">
+        <button id="repeat" type="button">Repeat <kbd>Space</kbd></button>
+        <button id="pause" type="button">Pause <kbd>Esc</kbd></button>
+      </div>
+    </div>
+    <section id="box" aria-labelledby="box-title" hidden></section>
+  </div>
+  <noscript><p>Railhead needs JavaScript.</p></noscript>
+</main>
+<footer>
+  <a href="https://sirre.al/">sirre.al</a>
+  <a href="https://spacefast.com/"><img src="spacefast.svg" width="196" height="16" alt="Made with Spacefast"></a>
+  <a href="https://morse.space.fast/">Morse trainer</a>
+</footer>
+</body>
+</html>

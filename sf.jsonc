@@ -1,0 +1,10 @@
+{
+	"$schema": "https://spacefast.com/schemas/sf.json",
+	// Publish only the site. Test tooling lives in tests/ and is never served.
+	"build": {
+		"outputDirectory": "site"
+	},
+	"superpowers": {
+		"disable_all_injection": true
+	}
+}
