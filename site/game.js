@@ -1,4 +1,4 @@
-import { STATIONS, KOCH, LEGS, PACES, Run, duration, lettersFor, newLetters, pick, railsFor } from './line.js';
+import { STATIONS, KOCH, LEGS, PACES, Run, lettersFor, newLetters, pick, railsFor } from './line.js';
 import { sound } from './sound.js';
 import * as scene from './scene.js';
 
@@ -35,6 +35,8 @@ let run = new Run(save.leg);
 let mode = 'box';
 let current = null;
 let listening = false;
+// Set after a miss, until the player names the character that sounded.
+let missed = false;
 let recent = [];
 let failures = 0;
 let title = true;
@@ -146,6 +148,7 @@ function ask() {
   current = pick(save.leg, save.miss, recent);
   recent.push(current);
   listening = true;
+  missed = false;
   signal();
 }
 function signal() {
@@ -153,14 +156,18 @@ function signal() {
   dispatchEvent(new CustomEvent('railhead:signal', { detail: current }));
 }
 function repeat() {
-  if (mode === 'play' && listening) signal();
+  if (mode !== 'play' || !listening) return;
+  pending = [];
+  signal();
 }
 
 function answer(char) {
   if (mode !== 'play' || !listening || !lettersFor(save.leg).includes(char)) return;
   listening = false;
+  pending = [];
   sound.stop();
   const sent = current;
+  if (missed) return correct(char);
   const right = run.answer(sent, char);
   save.miss[sent] = 0.8 * (save.miss[sent] ?? 0) + (right ? 0 : 0.2);
   flash(char, right ? 'right' : 'wrong');
@@ -174,10 +181,23 @@ function answer(char) {
   }
   slip = 0;
   sound.wrong();
-  readout(sent, 'wrong', `That was ${sent}, not ${char}.`);
+  readout(sent, 'wrong', `That was ${sent}, not ${char}. Press ${sent}.`);
   if (run.stranded) return;
-  after(0.35, () => sound.send(sent));
-  after(0.95 + duration(sent, save.wpm), ask);
+  missed = true;
+  listening = true;
+  after(0.35, signal);
+}
+// The answer after a miss. It lays no rail, and another wrong letter costs only time.
+function correct(char) {
+  const right = char === current;
+  flash(char, right ? 'right' : 'wrong');
+  if (right) {
+    readout(current, 'right', '');
+    after(0.25, ask);
+    return;
+  }
+  listening = true;
+  after(0.35, signal);
 }
 
 function arrive() {
@@ -266,7 +286,9 @@ function goBack() {
 }
 function resume() {
   play();
-  if (listening) after(0.4, signal);
+  if (!listening) return;
+  pending = [];
+  after(0.4, signal);
 }
 const pause = () => openMenu(() => show('Paused', `The train waits for you before ${STATIONS[save.leg + 1].name}.`,
   buttons(button('Resume', goBack, 'main'), button('Start this leg again', () => {

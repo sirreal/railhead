@@ -32,7 +32,7 @@ for (const [who, accuracy, least, most] of [['a guess between two letters', 0.5,
       while (!run.arrived && !run.stranded) {
         run.advance(1.9);
         const right = run.answer('K', random() < accuracy ? 'K' : 'M');
-        if (!right) run.advance(1.4);
+        if (!right) run.advance(2);
       }
       if (run.arrived) arrivals++;
     }

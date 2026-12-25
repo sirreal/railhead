@@ -53,8 +53,25 @@ test('a wrong tap takes up a rail and shows the letter that sounded', async ({ p
   const other = sent === 'K' ? 'M' : 'K';
   await page.locator('#keys').getByRole('button', { name: other }).click();
   await page.clock.runFor(50);
-  await expect(page.locator('#message')).toHaveText(`That was ${sent}, not ${other}.`);
+  await expect(page.locator('#message')).toHaveText(`That was ${sent}, not ${other}. Press ${sent}.`);
   await expect(page.locator('#left')).toHaveText('21 to go');
+});
+
+test('after a miss the letter repeats until it is named, at no further cost', async ({ page }) => {
+  await load(page);
+  await depart(page);
+  const sent = await hear(page);
+  const other = sent === 'K' ? 'M' : 'K';
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press(other);
+    expect(await hear(page)).toBe(sent);
+  }
+  await page.clock.runFor(3000);
+  expect(await page.evaluate(() => window.signal)).toBeNull();
+  await page.keyboard.press(sent);
+  await page.keyboard.press(await hear(page));
+  await page.clock.runFor(50);
+  await expect(page.locator('#left')).toHaveText('20 to go');
 });
 
 test('the train runs out of track when nobody answers', async ({ page }) => {
