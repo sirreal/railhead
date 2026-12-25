@@ -95,6 +95,17 @@ test('a pause holds the train and repeats the letter on return', async ({ page }
   expect(await hear(page)).toBe(sent);
 });
 
+test('a letter pressed before a restarted leg begins is ignored', async ({ page }) => {
+  await load(page);
+  await depart(page);
+  await hear(page);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Start this leg again' }).click();
+  await page.keyboard.press('K');
+  await page.clock.runFor(50);
+  await expect(page.locator('#left')).toHaveText('20 to go');
+});
+
 test('Options opened at a station returns to that station', async ({ page }) => {
   await load(page, { leg: 4 });
   await page.locator('#box .main').click();

@@ -129,6 +129,7 @@ function depart() {
   pending = [];
   hit = slip = 9;
   current = null;
+  listening = false;
   renderKeys();
   $('ahead').textContent = STATIONS[save.leg + 1].name;
   readout('', '', 'Listen, then press the letter.');
